@@ -184,6 +184,9 @@ func walkDir(dirname string) (paths filePaths, err error) {
 
 			// Skip directories - WalkDir recurses into them automatically.
 			if d.Type() == fs.ModeDir {
+				if d.Name() == ".git" {
+					return fs.SkipDir
+				}
 				return nil
 			}
 

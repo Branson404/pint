@@ -33,6 +33,8 @@
   without extra `^...$` wrappers.
 - Invalid regexps passed to `--disabled` (`-d`) now return an error instead of panicking.
 - Fixed `prometheus` `exclude` disabling the server for all paths when `include` is not set.
+- Directory discovery no longer descends into `.git` directories, so files such as
+  `.git/config` are no longer parsed as rule files.
 
 ## v0.90.0
 

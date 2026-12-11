@@ -19,6 +19,23 @@ import (
 	"github.com/cloudflare/pint/internal/patterns"
 )
 
+func TestGlobPathFinderSkipsGitDirectory(t *testing.T) {
+	t.Chdir(t.TempDir())
+	require.NoError(t, os.Mkdir(".git", 0o755))
+	require.NoError(t, os.WriteFile(".git/config", []byte("[core]\n\trepositoryformatversion = 0\n"), 0o644))
+	require.NoError(t, os.WriteFile("rules.yml", []byte("groups:\n- name: test\n  rules:\n  - record: foo\n    expr: up\n"), 0o644))
+
+	finder := discovery.NewGlobFinder([]string{"."}, git.NewPathFilter(nil, nil, nil), parser.DefaultOptions, nil)
+	entries, err := finder.Find()
+	require.NoError(t, err)
+
+	var paths []string
+	for _, entry := range entries {
+		paths = append(paths, entry.Path.Name)
+	}
+	require.Equal(t, []string{"rules.yml"}, paths)
+}
+
 func TestGlobPathFinder(t *testing.T) {
 	type testCaseT struct {
 		setup    func(t *testing.T)
